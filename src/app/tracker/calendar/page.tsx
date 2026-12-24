@@ -36,10 +36,12 @@ interface DayInfo {
 
 export default function TrackerCalendar() {
   const { user } = useAuth();
-  const today = fmtDate(new Date());
-  const todayDate = parseDate(today);
+  const [today, setToday] = useState("");
+  useEffect(() => { setToday(fmtDate(new Date())); }, []);
+  const todayDate = today ? parseDate(today) : new Date();
 
-  const [viewDate, setViewDate] = useState(() => new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
+  const [viewDate, setViewDate] = useState(new Date(2000, 0, 1));
+  useEffect(() => { const n = new Date(); setViewDate(new Date(n.getFullYear(), n.getMonth(), 1)); }, []);
   const [periods, setPeriods] = useState<LocalPeriodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
@@ -61,7 +63,7 @@ export default function TrackerCalendar() {
   const [prediction, setPrediction] = useState<ReturnType<typeof predict> | null>(null);
 
   const loadData = useCallback(async () => {
-    if (!user) return;
+    if (!user || !today) return;
     try {
       const [entries, defaults] = await Promise.all([
         getUserPeriods(user.id),

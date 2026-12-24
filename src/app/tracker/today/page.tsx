@@ -22,10 +22,11 @@ export default function TrackerToday() {
   const [periods, setPeriods] = useState<LocalPeriodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [logging, setLogging] = useState(false);
-  const today = fmtDate(new Date());
+  const [today, setToday] = useState("");
+  useEffect(() => { setToday(fmtDate(new Date())); }, []);
 
   const loadData = useCallback(async () => {
-    if (!user) return;
+    if (!user || !today) return;
     try {
       const [entries, defaults] = await Promise.all([
         getUserPeriods(user.id),
@@ -198,7 +199,7 @@ export default function TrackerToday() {
         {!prediction.hideOvulation && (
           <InfoCard title="Pregnancy chance today">
             <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>
-              {pregnancyChance(prediction)}
+              {pregnancyChance(prediction, today)}
             </span>
             <span style={{ fontSize: 11, color: "var(--text-secondary)", marginLeft: 6 }}>
               not a contraceptive guide
@@ -281,8 +282,7 @@ function formatDateRange(start: string, end: string): string {
   return `${MONTH_SHORT[sm - 1]} ${sd} – ${MONTH_SHORT[em - 1]} ${ed}`;
 }
 
-function pregnancyChance(p: CyclePrediction): string {
-  const today = fmtDate(new Date());
+function pregnancyChance(p: CyclePrediction, today: string): string {
   if (today >= p.fertileWindowStart && today <= p.fertileWindowEnd) return "Medium";
   if (today === p.ovulationDate) return "Medium–High";
   // 2 days around ovulation
