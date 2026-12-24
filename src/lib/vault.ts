@@ -4,18 +4,19 @@
 const PBKDF2_ROUNDS = 600_000;
 const enc = new TextEncoder();
 
-function b64(buf: ArrayBuffer): string {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+function b64(buf: ArrayBuffer | Uint8Array): string {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  return btoa(String.fromCharCode(...bytes));
 }
 
-function unb64(s: string): Uint8Array {
-  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+function unb64(s: string): ArrayBuffer {
+  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer as ArrayBuffer;
 }
 
 /** Derive an AES-256-GCM wrapping key from a passphrase + salt via PBKDF2. */
 async function deriveWrappingKey(
   passphrase: string,
-  salt: Uint8Array
+  salt: BufferSource
 ): Promise<CryptoKey> {
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
