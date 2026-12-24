@@ -13,13 +13,12 @@ export default function Home() {
     if (loading) return;
 
     if (!user) {
-      router.replace("/login");
+      router.replace("/pick");
       return;
     }
 
     if (!profile) {
-      // Profile not yet created — stay on login/signup until sign-up flow sets it
-      router.replace("/login");
+      router.replace("/pick");
       return;
     }
 

@@ -41,3 +41,4 @@ None yet.
 | Phase | Name | Status | Date |
 |-------|------|--------|------|
 | 0 | Setup + shell | Complete | 2026-12-24 |
+| 1 | Auth, onboarding, vault | Complete | 2026-12-24 |
