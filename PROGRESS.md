@@ -7,6 +7,18 @@
 
 ---
 
+## Supabase project
+
+- Project ID: `wdvlkbvrumygefgbfxbq`
+- URL: `https://wdvlkbvrumygefgbfxbq.supabase.co`
+- Region: us-east-1
+
+## Vercel project
+
+- Project ID: `prj_rIn6kTvxunt6otNiPKSKvzFU2hJj`
+- Production URL: `our-cycle-kushalmehta2004s-projects.vercel.app`
+- GitHub: `kushalmehta2004/PeriodTracker` (branch: main)
+
 ## Phase 0 decisions
 
 | Decision | Chosen | Why |
@@ -28,4 +40,4 @@ None yet.
 
 | Phase | Name | Status | Date |
 |-------|------|--------|------|
-| 0 | Setup + shell | In progress | 2026-12-24 |
+| 0 | Setup + shell | Complete | 2026-12-24 |
