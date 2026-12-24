@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { APP_NAME, APP_DESCRIPTION } from "@/lib/config";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { VaultProvider } from "@/contexts/VaultContext";
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -34,7 +36,11 @@ export default function RootLayout({
       </head>
       <body>
         <ServiceWorkerRegistration />
-        {children}
+        <AuthProvider>
+          <VaultProvider>
+            {children}
+          </VaultProvider>
+        </AuthProvider>
       </body>
     </html>
   );

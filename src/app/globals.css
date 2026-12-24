@@ -17,6 +17,10 @@
   --accent: #c0606a;
   --accent-soft: #f5e0e2;
 
+  /* Aliases used by Phase 1+ pages */
+  --bg-base: var(--bg);
+  --bg-card: var(--surface);
+
   /* Tab bar */
   --tab-bar-height: 64px;
 }
