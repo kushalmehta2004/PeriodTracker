@@ -53,8 +53,7 @@ export async function POST(req: Request) {
   );
 
   const { data: sessionData, error: sessionError } = await anon.auth.verifyOtp({
-    email,
-    token: linkData.properties.hashed_token,
+    token_hash: linkData.properties.hashed_token,
     type: "magiclink",
   });
 
