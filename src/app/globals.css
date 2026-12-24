@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Phase accent colours */
+  --phase-menstrual: #e07070;
+  --phase-follicular: #f0a060;
+  --phase-ovulation: #70c070;
+  --phase-luteal: #9080d0;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Base palette */
+  --bg: #fdf8f5;
+  --surface: #ffffff;
+  --surface-raised: #f5ede8;
+  --border: #e8ddd8;
+  --text-primary: #2d1f1a;
+  --text-secondary: #7a5c54;
+  --accent: #c0606a;
+  --accent-soft: #f5e0e2;
+
+  /* Tab bar */
+  --tab-bar-height: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #1a1210;
+    --surface: #2a1f1c;
+    --surface-raised: #3a2a26;
+    --border: #4a3530;
+    --text-primary: #f5ede8;
+    --text-secondary: #c09080;
+    --accent: #e07878;
+    --accent-soft: #3a2020;
   }
 }
 
+:root[data-theme="dark"] {
+  --bg: #1a1210;
+  --surface: #2a1f1c;
+  --surface-raised: #3a2a26;
+  --border: #4a3530;
+  --text-primary: #f5ede8;
+  --text-secondary: #c09080;
+  --accent: #e07878;
+  --accent-soft: #3a2020;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Safe area for iPhone notch / home indicator */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
