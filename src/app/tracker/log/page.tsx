@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useVault } from "@/contexts/VaultContext";
 import { supabase } from "@/lib/supabase";
-import { encryptItem, decryptItem, vaultItemId } from "@/lib/vault";
+import { encryptItem, decryptItem, vaultItemId, unlockWithPassphrase } from "@/lib/vault";
 import { fmtDate } from "@/lib/predictions";
 import {
   type DayLog, type PainSymptom,
@@ -45,7 +45,7 @@ function displayDate(dateStr: string): string {
 
 export default function TrackerLog() {
   const { user } = useAuth();
-  const { vault, isLocked } = useVault();
+  const { vault, isLocked, unlock } = useVault();
   const [today, setToday] = useState("");
   useEffect(() => { setToday(fmtDate(new Date())); }, []);
 
@@ -124,17 +124,57 @@ export default function TrackerLog() {
     setLog(prev => ({ ...prev, [key]: value }));
   }
 
-  if (!today || isLocked) {
+  // ── Inline vault unlock ───────────────────────────────────────────────────────
+  const [passphrase, setPassphrase] = useState("");
+  const [unlockError, setUnlockError] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+
+  async function handleUnlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    setUnlocking(true);
+    setUnlockError("");
+    try {
+      const { data } = await supabase
+        .from("vault_keys")
+        .select("salt,passphrase_iv,locked_by_passphrase")
+        .eq("user_id", user.id)
+        .single();
+      if (!data) throw new Error("no vault");
+      const { vaultKey, rawKey } = await unlockWithPassphrase(passphrase, data);
+      unlock({ key: vaultKey, rawKey });
+    } catch {
+      setUnlockError("Wrong passphrase. Try again.");
+    } finally {
+      setUnlocking(false);
+    }
+  }
+
+  if (!today) return <div style={{ minHeight: "100dvh", background: "var(--bg-base)" }} />;
+
+  if (isLocked) {
     return (
-      <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-base)", flexDirection: "column", gap: 16 }}>
-        <p style={{ color: "var(--text-secondary)", fontSize: 15 }}>
-          {isLocked ? "Unlock your vault to log symptoms." : "Loading…"}
-        </p>
-        {isLocked && (
-          <a href="/vault-unlock" style={{ padding: "12px 24px", borderRadius: 12, background: "var(--accent)", color: "white", fontWeight: 700, textDecoration: "none", fontSize: 15 }}>
-            Unlock vault
-          </a>
-        )}
+      <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-base)", padding: "0 16px" }}>
+        <div style={{ width: "100%", maxWidth: 360 }}>
+          <p style={{ fontSize: 20, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 6px" }}>Unlock your vault</p>
+          <p style={{ fontSize: 14, color: "var(--text-secondary)", margin: "0 0 20px" }}>Enter your passphrase to access your encrypted log.</p>
+          <form onSubmit={handleUnlock} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <input
+              type="password"
+              value={passphrase}
+              onChange={e => setPassphrase(e.target.value)}
+              placeholder="Vault passphrase"
+              required
+              autoFocus
+              autoComplete="current-password"
+              style={{ width: "100%", padding: "12px 14px", borderRadius: 10, border: "1.5px solid var(--border)", fontSize: 16, background: "var(--bg-card)", color: "var(--text-primary)", outline: "none", boxSizing: "border-box" }}
+            />
+            {unlockError && <p style={{ fontSize: 13, color: "#c0606a", margin: 0 }}>{unlockError}</p>}
+            <button type="submit" disabled={unlocking} style={{ padding: "14px", borderRadius: 12, border: "none", background: unlocking ? "var(--border)" : "var(--accent)", color: "white", fontSize: 16, fontWeight: 700, cursor: unlocking ? "not-allowed" : "pointer" }}>
+              {unlocking ? "Unlocking…" : "Unlock"}
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
