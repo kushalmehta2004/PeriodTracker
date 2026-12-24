@@ -35,11 +35,10 @@ export default function SignUpPage() {
       return;
     }
 
-    // Insert profile row
-    const { error: profileError } = await supabase.from("profiles").insert({
-      user_id: data.user.id,
-      role,
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    // Create profile via RPC (security definer bypasses RLS timing issue)
+    const { error: profileError } = await supabase.rpc("create_profile", {
+      p_role: role,
+      p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
 
     if (profileError) {
