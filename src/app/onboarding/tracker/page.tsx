@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -238,7 +238,8 @@ export default function TrackerOnboarding() {
   const [bc, setBc] = useState<string | null>(null);
   const [passphrase, setPassphrase] = useState("");
   const [confirmPassphrase, setConfirmPassphrase] = useState("");
-  const [recoveryCode] = useState(() => generateRecoveryCode());
+  const [recoveryCode, setRecoveryCode] = useState("");
+  useEffect(() => { setRecoveryCode(generateRecoveryCode()); }, []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
