@@ -42,3 +42,4 @@ None yet.
 |-------|------|--------|------|
 | 0 | Setup + shell | Complete | 2026-12-24 |
 | 1 | Auth, onboarding, vault | Complete | 2026-12-24 |
+| 2 | Predictions + calendar | Complete | 2026-12-24 |
